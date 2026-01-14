@@ -1,24 +1,25 @@
 services:
-  # manager:
-  #   build: ./manager
-  #   container_name: flamenco-manager
-  #   ports:
-  #     - "8090:8080"
-  #   volumes:
-  #     - ./data/manager:/home/flamenco
-  #     - ./projects:/projects
-  #   restart: unless-stopped
+  manager:
+    build: ./manager
+    container_name: flamenco-manager
+    ports:
+      - "8090:8080"
+    volumes:
+      # Mount the whole Flamenco working directory
+      - ./data/manager:/opt/flamenco
+
+      # SHARED STORAGE
+      - /srv/flamenco/shared:/srv/flamenco/shared
+    restart: unless-stopped
 
   worker:
     build: ./worker
-    container_name: flamenco-worker
     user: "1000:1000"
     environment:
-      FLAMENCO_MANAGER_URL: "http://192.168.0.15:8080"
+      FLAMENCO_MANAGER_URL: "http://flamenco-manager:8080"
     volumes:
-      # - /srv/flamenco/shared:/shared
       - /srv/flamenco/shared:/srv/flamenco/shared
-      # /usr/bin/blender:/usr/bin/blender:ro
       - /usr/lib/blender/blender-5.0.1-linux-x64:/blender:ro
+    depends_on:
+      - manager
     restart: unless-stopped
-
